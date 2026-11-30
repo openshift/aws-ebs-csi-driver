@@ -1,0 +1,35 @@
+# inherit OpenShift global settings https://github.com/openshift/coderabbit/blob/main/.coderabbit.yaml
+inheritance: true
+
+reviews:
+  collapse_walkthrough: true
+  changed_files_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  suggested_labels: false
+  path_filters:
+    - "!**/vendor/**"
+    - "!vendor/**"
+    - "!**/zz_generated*"
+    - "!boilerplate/**"
+  pre_merge_checks:
+    custom_checks:
+      - name: "Test dependencies - checking .coderabbit.yaml is really applied"
+        mode: error
+        instructions: |
+          Changes in go.mod and go.sum files are forbidden. Consider all changes in these files as an error.
+
+      - name: "Upstream cherry-picks"
+        mode: error
+        instructions: |
+          A commit with commit message in format `UPSTREAM: [number]: [message]` marks a cherry-pick from upstream github repository.
+          For example: `UPSTREAM: 3141: Update Kubernetes replacements` refers to pull request https://github.com/kubernetes-sigs/aws-ebs-csi-driver/pull/3141.
+          Find the upstream pull requests. If such a pull request does not exist, print an error.
+          If the upstream pull request esists, compare diff of the upstream pull request with the commit. The commit must be a reasonable cherry-pick of the whole upstream PR.
+
+  custom_instructions: |
+    For PRs where the title contains string `rebase` or `Rebase`: only review commits whose commit messages contain `UPSTREAM:`. Skip all other commits and their changes without a comment.
+
+knowledge_base:
+  learnings:
+    scope: local
