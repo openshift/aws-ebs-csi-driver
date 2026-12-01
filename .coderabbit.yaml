@@ -9,48 +9,23 @@ reviews:
   suggested_labels: false
   pre_merge_checks:
     custom_checks:
-      - name: "Upstream cherry-picks"
-        mode: warning
+      - name: "upstream-cherry-picks"
+        mode: error
         instructions: |
-          This repository may be an OpenShift fork of an upstream GitHub repository.
-          First, find the upstream repository: it is the repository this one was forked from, i.e. the `parent.full_name` field returned by the GitHub API `GET /repos/{owner}/{repo}` for this repository.
-          Below, UPSTREAM_REPO stands for that `owner/name`. Always replace it with the real value, never write UPSTREAM_REPO literally.
-          If this repository is not a fork, or you cannot determine its parent, ignore this rule.
+          Upstream is the repository this one was forked from (GitHub API `parent.full_name`). If this repository is not a fork, pass and do not continue with this check.
 
-          A commit whose message has the form `UPSTREAM: <number>: <message>`, where <number> is a number, is then a cherry-pick of pull request <number> in UPSTREAM_REPO.
-          For example, `UPSTREAM: 3141: Update Kubernetes replacements` is a cherry-pick of https://github.com/UPSTREAM_REPO/pull/3141.
-          Commits that start with `UPSTREAM: <carry>:` or `UPSTREAM: <drop>:` are OpenShift-only changes. Ignore them in this check.
+          Commits with prefix `UPSTREAM: <number>: <message>` are cherry-picks of upstream PR <number>.
+          Skip `UPSTREAM: <carry>:` and `UPSTREAM: <drop>:` commits, and ignore files in `vendor/`.
+          Group the remaining commits of this PR by <number>. A group is either a single squashed commit or several commits (for example one per upstream commit). Evaluate each group as a whole: combine the changes of all its commits in commit order and compare the combined result with the full diff of upstream PR <number>. A single commit of a multi-commit group does not need to match the whole upstream PR on its own.
+          A group fails if the upstream PR does not exist or cannot be fetched, if the combined commits change files or code that the upstream PR does not, or if they together miss upstream changes to files that exist here.
+          Line offsets, context lines and small merge conflict fixes that look like a result of backport are fine.
 
-          Check every `UPSTREAM: <number>:` commit in this PR as follows:
-          1. Fetch the upstream pull request, its list of changed files, and its full diff.
-             If the upstream PR does not exist, FAIL.
-             If you cannot fetch the upstream diff, FAIL and say so. Never pass a commit you could not compare.
-          2. Compare the commit's diff with the upstream PR's diff, file by file and hunk by hunk. Ignore any file in directory `vendor/`.
-          3. FAIL if any of the following is true:
-             - The commit changes a file that the upstream PR does not change.
-             - The upstream PR changes a file that the commit does not change, unless that file does not exist in this repository.
-             - A hunk in the commit adds, removes, or changes code that the matching upstream hunk does not.
-             - An upstream hunk is missing from the commit or only partly applied.
-          4. Do not fail on these differences: line offsets, surrounding context lines, or small changes needed to resolve a merge conflict with fork-specific code. Name each such difference in the report.
+          OUTPUT: The explanation must contain only the failed groups, as one paragraph in exactly this format, with full URLs and SHAs, as it will be rendered in one small table cell. List one `D` link per commit of the group; number them `D1`, `D2`, ... when the group has more than one commit:
 
-          Output format. The explanation is rendered as a single paragraph in a table cell, and only its first ~200 characters are visible without expanding. Line breaks, lists and headings are lost. Therefore:
-          - Every time you mention a commit, write `UPSTREAM: <number>` as inline code, followed by two links in parentheses:
-            U links to the upstream PR, https://github.com/UPSTREAM_REPO/pull/<number>.
-            D links to the downstream commit in this PR, https://github.com/THIS_REPO/pull/<this PR number>/commits/<full commit SHA>.
-            THIS_REPO is the `owner/name` of this repository. Replace all placeholders with real values.
-            For example: `UPSTREAM: 3141` ([U](https://github.com/UPSTREAM_REPO/pull/3141), [D](https://github.com/THIS_REPO/pull/362/commits/228b7ea1...))
-            If the upstream PR does not exist, omit the U link and add "does not exist", for example: `UPSTREAM: 4999` ([D](https://github.com/THIS_REPO/pull/362/commits/0d24c25c...), does not exist)
-            Never write a bare `#3141`, because GitHub would link it to a PR in this repository instead of the upstream one.
-            In the examples, `...` stands for the full URL or the rest of the full commit SHA. Always write complete URLs.
-          - Start with the verdict and the list of failed commits, for example:
-            FAILED: `UPSTREAM: 3141` ([U](...), [D](...)), `UPSTREAM: 4999` ([D](...), does not exist). PASSED: `UPSTREAM: 3089` ([U](...), [D](...)).
-          - After the verdict, write **Details:** in bold, as a separator.
-          - After **Details:**, write one short sentence per failed commit, starting with the commit reference, for example:
-            `UPSTREAM: 3141` ([U](...), [D](...)): changes `go.mod` and `go.sum`, upstream changes only `tests/e2e/go.mod` and `tests/e2e/go.sum`.
-          - Always write file and directory names in backticks, like `go.mod` or `vendor/`.
-          - Name only the mismatching files. Do not describe passing commits, ignored commits, ignored vendor/ files, or how you fetched the data.
-          - Do not mention the upstream repository, the fork parent, or how you found them, unless the upstream repository could not be determined. The links already show it.
-          - Do not use numbered lists, bullet lists, headings or angle brackets, they all get lost in the rule output.
+          > FAILED: `UPSTREAM: 3141`, `UPSTREAM: 4999`. **Details:** `UPSTREAM: 3141` ([U](https://github.com/{upstream}/pull/3141), [D1](https://github.com/{this repo}/pull/{this PR}/commits/{sha1}), [D2](https://github.com/{this repo}/pull/{this PR}/commits/{sha2})): changes `go.mod`, upstream changes only `tests/e2e/go.mod`. `UPSTREAM: 4999` ([D](...)): upstream PR does not exist.
+
+          Write nothing before `FAILED:` and nothing after the last failed group. In particular, do not write: whether the repository is a fork, its parent, API responses, how many commits or groups failed, skipped or `<carry>` commits, passed groups, vendor files, or a conclusion.
+          If no commit fails, write only: All `UPSTREAM:` commits match their upstream PRs.
 
   path_instructions:
     - path: "**"
