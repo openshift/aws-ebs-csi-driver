@@ -531,6 +531,7 @@ go.uber.org/zap/internal/pool
 go.uber.org/zap/internal/stacktrace
 go.uber.org/zap/zapcore
 go.uber.org/zap/zapgrpc
+# golang.org/x/crypto v0.33.0
 # golang.org/x/crypto v0.32.0 => github.com/openshift-sustaining/crypto v0.33.0-sec.6
 ## explicit; go 1.20
 golang.org/x/crypto/blowfish
@@ -550,7 +551,7 @@ golang.org/x/crypto/ssh/internal/bcrypt_pbkdf
 golang.org/x/exp/constraints
 golang.org/x/exp/maps
 golang.org/x/exp/slices
-# golang.org/x/net v0.34.0
+# golang.org/x/net v0.34.0 => github.com/openshift-sustaining/net v0.35.0-sec.4
 ## explicit; go 1.18
 golang.org/x/net/context
 golang.org/x/net/html
@@ -560,6 +561,7 @@ golang.org/x/net/http/httpguts
 golang.org/x/net/http2
 golang.org/x/net/http2/hpack
 golang.org/x/net/idna
+golang.org/x/net/internal/httpcommon
 golang.org/x/net/internal/socks
 golang.org/x/net/internal/timeseries
 golang.org/x/net/proxy
@@ -1660,4 +1662,5 @@ sigs.k8s.io/yaml/goyaml.v2
 # k8s.io/sample-controller => k8s.io/sample-controller v0.30.3
 # vbom.ml/util => github.com/fvbommel/util v0.0.2
 # google.golang.org/grpc => github.com/openshift-sustaining/grpc-go v1.71.3-sec.1
+# golang.org/x/net => github.com/openshift-sustaining/net v0.35.0-sec.4
 # golang.org/x/crypto => github.com/openshift-sustaining/crypto v0.33.0-sec.6
